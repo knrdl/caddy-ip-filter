@@ -9,7 +9,7 @@ container start, then once per day.
 ```yaml
 services:
   ipfilter:
-    build: .
+    image: ghcr.io/knrdl/caddy-ip-filter:edge
     environment:
       COUNTRIES: DE,CH,AT
     volumes:
