@@ -142,8 +142,10 @@ def main():
     # "import ipfilter" inside each site block.
     lines = [
         '(ipfilter) {',
-        '\t@blocked not remote_ip ' + ' '.join(networks),
-        '\tabort @blocked',
+        '    @ipfilter_blocked not remote_ip ' + ' '.join(networks),
+        '    handle @ipfilter_blocked {',
+        '        abort',
+        '    }',
         '}',
     ]
 
