@@ -35,6 +35,18 @@ if invalid:
     print(f"error: invalid country code(s) {', '.join(invalid)}; use 2-letter ISO codes, e.g. COUNTRIES=DE,CH,AT", file=sys.stderr)
     sys.exit(1)
 
+# Optional comma-separated CIDRs that are always allowed.
+ADDITIONAL_ALLOWED_CIDRS = []
+for cidr in os.environ.get('ADDITIONAL_ALLOWED_CIDRS', '').split(','):
+    cidr = cidr.strip()
+    if not cidr:
+        continue
+    try:
+        ADDITIONAL_ALLOWED_CIDRS.append(ip_network(cidr, strict=False))
+    except ValueError:
+        print(f"error: invalid CIDR in ADDITIONAL_ALLOWED_CIDRS: {cidr}", file=sys.stderr)
+        sys.exit(1)
+
 # Cloud and hosting providers: these ranges are never residential, even when
 # registered in an allowed country. Patterns are matched case-sensitively
 # (fnmatch) against the CSV 'organization' column.
@@ -107,7 +119,7 @@ def publish(lines):
 
 def main():
     download()
-    allowed: set[IPv4Network | IPv6Network] = set()
+    allowed: set[IPv4Network | IPv6Network] = set(ADDITIONAL_ALLOWED_CIDRS)
 
     with open(CSV_PATH) as f:
         reader = csv.reader(f)

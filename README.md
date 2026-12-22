@@ -12,6 +12,7 @@ services:
     image: ghcr.io/knrdl/caddy-ip-filter:edge
     environment:
       COUNTRIES: DE,CH,AT
+      ADDITIONAL_ALLOWED_CIDRS: 192.168.123.0/24
     volumes:
       - ./ipfilter:/out
 
@@ -22,6 +23,9 @@ services:
     volumes:
       - ./ipfilter:/ipfilter:ro     # contains the ipfilter.caddy config file
 ```
+
+`ADDITIONAL_ALLOWED_CIDRS` is an optional comma-separated list of CIDRs that
+are always allowed, regardless of country or organization filtering.
 
 ## Caddy integration
 
